@@ -1,0 +1,96 @@
+Crie um aplicativo mobile usando React Native com Expo e Expo Router, estruturado profissionalmente e pronto para produção, porém sem integração real com backend ainda (apenas preparado para conectar depois).
+
+O objetivo é construir todo o frontend completo, com arquitetura limpa, modular e escalável, de forma que posteriormente eu só precise conectar as requisições ao backend hospedado na Hostinger.
+
+Requisitos técnicos obrigatórios:
+
+Use Expo + Expo Router (estrutura de rotas baseada em arquivos).
+
+Organize o projeto com separação clara de:
+
+components
+
+screens
+
+services (para futura API)
+
+hooks
+
+constants
+
+utils
+
+assets
+
+Crie um sistema de navegação profissional.
+
+Telas obrigatórias:
+
+Tela de Login
+
+Campos: email e senha
+
+Botão entrar
+
+Validação básica de formulário
+
+Estrutura pronta para futuramente conectar API
+
+Tela Principal (Dashboard/Home)
+
+Conteúdo de placeholder
+
+Layout moderno
+
+Outras 3 telas secundárias fictícias (para navegação do menu inferior)
+
+Layout global obrigatório:
+
+Menu inferior fixo com 4 ícones
+
+Ícone de notificações (sino) no topo direito
+
+Ícone de configurações (engrenagem) no topo direito
+
+Esses elementos devem aparecer em TODAS as telas autenticadas
+
+Use um layout compartilhado global para isso
+
+Arquitetura de autenticação:
+
+Criar contexto de autenticação (AuthContext)
+
+Simular login local com estado global
+
+Preparar estrutura para futura integração com API real
+
+Rotas protegidas (usuário não logado não acessa telas internas)
+
+Padrões e qualidade:
+
+Código limpo e comentado
+
+TypeScript obrigatório
+
+Componentização correta
+
+Estilização consistente (StyleSheet ou Tailwind RN, escolha a melhor opção)
+
+Arquitetura pronta para escalar
+
+Separar lógica de UI
+
+Não usar dados mockados espalhados — centralizar em um serviço falso de API
+
+Extras obrigatórios:
+
+Criar um arquivo README explicando a estrutura
+
+Explicar onde conectar a API depois
+
+Mostrar exatamente onde colocar a URL do backend da Hostinger
+
+Incluir exemplo de função de requisição pronta para uso
+
+Importante:
+Não quero apenas telas simples. Quero estrutura de projeto profissional, organizada e pronta para produção.
