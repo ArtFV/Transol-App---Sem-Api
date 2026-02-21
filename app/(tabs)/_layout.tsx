@@ -19,19 +19,19 @@ function NativeTabLayout() {
     >
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "house", selected: "house.fill" }} />
-        <Label>Inicio</Label>
+        <Label>Home</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="explore">
-        <Icon sf={{ default: "square.grid.2x2", selected: "square.grid.2x2.fill" }} />
-        <Label>Explorar</Label>
+      <NativeTabs.Trigger name="registros">
+        <Icon sf={{ default: "chart.xyaxis.line", selected: "chart.xyaxis.line" }} />
+        <Label>Registros</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="activity">
+      <NativeTabs.Trigger name="alarme">
         <Icon sf={{ default: "clock", selected: "clock.fill" }} />
-        <Label>Atividade</Label>
+        <Label>Alarme</Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
-        <Icon sf={{ default: "person", selected: "person.fill" }} />
-        <Label>Perfil</Label>
+      <NativeTabs.Trigger name="sensores">
+        <Icon sf={{ default: "waveform.path.ecg", selected: "waveform.path.ecg" }} />
+        <Label>Sensores</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -39,7 +39,6 @@ function NativeTabLayout() {
 
 function ClassicTabLayout() {
   const colorScheme = useColorScheme();
-  const safeAreaInsets = useSafeAreaInsets();
   const isDark = colorScheme === "dark";
   const isWeb = Platform.OS === "web";
   const isIOS = Platform.OS === "ios";
@@ -47,8 +46,8 @@ function ClassicTabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors.accent,
-        tabBarInactiveTintColor: Colors.light.tabIconDefault,
+        tabBarActiveTintColor: Colors.tabActive,
+        tabBarInactiveTintColor: Colors.tabInactive,
         headerShown: true,
         headerRight: () => <HeaderActions />,
         headerRightContainerStyle: { paddingRight: 16 },
@@ -57,13 +56,14 @@ function ClassicTabLayout() {
           fontFamily: "Inter_600SemiBold",
           color: Colors.text,
         },
+        headerTitle: "",
         tabBarLabelStyle: {
-          fontFamily: "Inter_400Regular",
+          fontFamily: "Inter_600SemiBold",
           fontSize: 11,
         },
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : isDark ? "#000" : Colors.surface,
+          backgroundColor: isIOS ? "transparent" : Colors.surface,
           borderTopWidth: isWeb ? 1 : 0,
           borderTopColor: Colors.border,
           elevation: 0,
@@ -89,36 +89,36 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Inicio",
+          title: "Home",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="home-outline" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="registros"
         options={{
-          title: "Explorar",
+          title: "Registros",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="grid-outline" size={size} color={color} />
+            <Ionicons name="analytics-outline" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="activity"
+        name="alarme"
         options={{
-          title: "Atividade",
+          title: "Alarme",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="time-outline" size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="sensores"
         options={{
-          title: "Perfil",
+          title: "Sensores",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" size={size} color={color} />
+            <Ionicons name="pulse-outline" size={size} color={color} />
           ),
         }}
       />

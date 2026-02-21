@@ -26,14 +26,17 @@ function AuthGate() {
     if (!isAuthenticated && inAuthGroup) {
       router.replace("/login");
     } else if (isAuthenticated && !inAuthGroup) {
-      router.replace("/(tabs)");
+      const currentRoute = segments.join("/");
+      if (currentRoute === "login" || segments.length === 0) {
+        router.replace("/(tabs)");
+      }
     }
   }, [isAuthenticated, isLoading, segments]);
 
   if (isLoading) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: Colors.background }}>
-        <ActivityIndicator size="large" color={Colors.accent} />
+        <ActivityIndicator size="large" color={Colors.primary} />
       </View>
     );
   }
@@ -50,6 +53,7 @@ function RootLayoutNav() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="notifications" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
+        <Stack.Screen name="profile" options={{ headerShown: false }} />
       </Stack>
     </>
   );

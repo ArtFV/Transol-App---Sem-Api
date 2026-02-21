@@ -15,7 +15,10 @@ export function HeaderActions() {
         }}
         hitSlop={8}
       >
-        <Feather name="bell" size={22} color={Colors.text} />
+        <View>
+          <Feather name="bell" size={22} color={Colors.text} />
+          <View style={styles.notifDot} />
+        </View>
       </Pressable>
       <Pressable
         onPress={() => {
@@ -34,6 +37,17 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    gap: 14,
+  },
+  notifDot: {
+    position: "absolute",
+    top: -2,
+    right: -2,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.notificationDot,
+    borderWidth: 1.5,
+    borderColor: Colors.surface,
   },
 });

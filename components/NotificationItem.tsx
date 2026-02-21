@@ -5,9 +5,10 @@ import Colors from "@/constants/colors";
 import { Notification } from "@/services/fakeApi";
 
 const typeIcons: Record<string, { icon: keyof typeof Feather.glyphMap; color: string }> = {
-  info: { icon: "info", color: Colors.accent },
+  info: { icon: "info", color: "#4A90D9" },
   warning: { icon: "alert-triangle", color: Colors.warning },
   success: { icon: "check-circle", color: Colors.success },
+  error: { icon: "alert-circle", color: Colors.error },
 };
 
 export function NotificationItem({ item }: { item: Notification }) {
@@ -19,7 +20,7 @@ export function NotificationItem({ item }: { item: Notification }) {
         <Feather name={config.icon} size={18} color={config.color} />
       </View>
       <View style={styles.content}>
-        <View style={styles.header}>
+        <View style={styles.headerRow}>
           <Text style={styles.title}>{item.title}</Text>
           {!item.read && <View style={styles.dot} />}
         </View>
@@ -35,7 +36,7 @@ export function NotificationItem({ item }: { item: Notification }) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    padding: 16,
+    padding: 14,
     gap: 12,
     backgroundColor: Colors.surface,
     borderRadius: 14,
@@ -43,8 +44,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.borderLight,
   },
   unread: {
-    backgroundColor: Colors.accent + "08",
-    borderColor: Colors.accent + "20",
+    borderColor: Colors.primary + "20",
+    backgroundColor: Colors.surface,
   },
   iconWrap: {
     width: 40,
@@ -55,12 +56,12 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    gap: 4,
+    gap: 3,
   },
-  header: {
+  headerRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 6,
   },
   title: {
     fontSize: 15,
@@ -69,10 +70,10 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
   },
   dot: {
-    width: 8,
-    height: 8,
+    width: 7,
+    height: 7,
     borderRadius: 4,
-    backgroundColor: Colors.accent,
+    backgroundColor: Colors.error,
   },
   message: {
     fontSize: 13,

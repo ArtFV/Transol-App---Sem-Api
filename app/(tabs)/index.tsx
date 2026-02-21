@@ -8,30 +8,29 @@ import {
   Platform,
   ActivityIndicator,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
 import { useAuth } from "@/contexts/AuthContext";
-import { fakeApi, DashboardStats, Activity } from "@/services/fakeApi";
-import { StatCard } from "@/components/StatCard";
-import { ActivityItem } from "@/components/ActivityItem";
+import { fakeApi, Sensor, TemperatureRecord } from "@/services/fakeApi";
+import { SensorCard } from "@/components/SensorCard";
+import { TemperatureHistoryItem } from "@/components/TemperatureHistoryItem";
 
-export default function DashboardScreen() {
-  const insets = useSafeAreaInsets();
+export default function HomeScreen() {
   const { user } = useAuth();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [activities, setActivities] = useState<Activity[]>([]);
+  const [sensors, setSensors] = useState<Sensor[]>([]);
+  const [history, setHistory] = useState<TemperatureRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const loadData = async () => {
     try {
-      const [statsData, activitiesData] = await Promise.all([
-        fakeApi.getDashboardStats(),
-        fakeApi.getActivities(),
+      const [sensorsData, historyData] = await Promise.all([
+        fakeApi.getSensors(),
+        fakeApi.getTemperatureHistory(),
       ]);
-      setStats(statsData);
-      setActivities(activitiesData);
+      setSensors(sensorsData.slice(0, 4));
+      setHistory(historyData);
     } catch {
     } finally {
       setIsLoading(false);
@@ -51,73 +50,51 @@ export default function DashboardScreen() {
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={Colors.accent} />
+        <ActivityIndicator size="large" color={Colors.primary} />
       </View>
     );
   }
 
   return (
     <ScrollView
-      style={[styles.container, { backgroundColor: Colors.background }]}
+      style={styles.container}
       contentContainerStyle={{
         paddingBottom: Platform.OS === "web" ? 34 + 84 : 100,
       }}
       showsVerticalScrollIndicator={false}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.accent} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} />
       }
     >
-      <Animated.View entering={FadeInDown.delay(100).duration(500)} style={styles.greeting}>
-        <Text style={styles.greetingText}>
-          Ola, {user?.name || "Usuario"}
-        </Text>
-        <Text style={styles.greetingSub}>Aqui esta o resumo do seu dia</Text>
-      </Animated.View>
-
-      <Animated.View entering={FadeInDown.delay(200).duration(500)}>
-        <Text style={styles.sectionTitle}>Visao geral</Text>
-        <View style={styles.statsGrid}>
-          <View style={styles.statsRow}>
-            <StatCard
-              title="Total Projetos"
-              value={stats?.totalProjects || 0}
-              iconName="folder"
-              color={Colors.accent}
-            />
-            <StatCard
-              title="Projetos Ativos"
-              value={stats?.activeProjects || 0}
-              iconName="zap"
-              color={Colors.success}
-            />
+      <Animated.View entering={FadeInDown.delay(100).duration(500)} style={styles.greetingSection}>
+        <View style={styles.greetingRow}>
+          <View style={styles.avatarSmall}>
+            <Feather name="user" size={20} color={Colors.textSecondary} />
           </View>
-          <View style={styles.statsRow}>
-            <StatCard
-              title="Tarefas Concluidas"
-              value={stats?.completedTasks || 0}
-              iconName="check-circle"
-              color={Colors.accentDark}
-            />
-            <StatCard
-              title="Tarefas Pendentes"
-              value={stats?.pendingTasks || 0}
-              iconName="clock"
-              color={Colors.warning}
-            />
+          <Text style={styles.greetingText}>Ola, {user?.name || "User"}</Text>
+        </View>
+        <View style={styles.companyRow}>
+          <Text style={styles.companyLabel}>EMPRESA</Text>
+          <View style={styles.locationRow}>
+            <Text style={styles.locationText}>Localizacao</Text>
+            <Feather name="map-pin" size={14} color={Colors.textSecondary} />
           </View>
         </View>
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(300).duration(500)}>
-        <Text style={styles.sectionTitle}>Atividade recente</Text>
-        <View style={styles.activityCard}>
-          {activities.map((item, index) => (
-            <View key={item.id}>
-              <ActivityItem item={item} />
-              {index < activities.length - 1 && <View style={styles.separator} />}
-            </View>
+      <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.sensorSection}>
+        <View style={styles.sensorIndicator} />
+        <View style={styles.sensorGrid}>
+          {sensors.map((sensor) => (
+            <SensorCard key={sensor.id} sensor={sensor} />
           ))}
         </View>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(300).duration(500)} style={styles.historySection}>
+        {history.map((item) => (
+          <TemperatureHistoryItem key={item.id} item={item} />
+        ))}
       </Animated.View>
     </ScrollView>
   );
@@ -126,6 +103,7 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: Colors.background,
   },
   loadingContainer: {
     flex: 1,
@@ -133,50 +111,76 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: Colors.background,
   },
-  greeting: {
+  greetingSection: {
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 8,
-    gap: 4,
+    paddingTop: 12,
+    gap: 8,
+  },
+  greetingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  avatarSmall: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.surfaceAlt,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   greetingText: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: "700",
     color: Colors.text,
     fontFamily: "Inter_700Bold",
   },
-  greetingSub: {
-    fontSize: 15,
+  companyRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: 8,
+  },
+  companyLabel: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.textSecondary,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.5,
+  },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  locationText: {
+    fontSize: 13,
     color: Colors.textSecondary,
     fontFamily: "Inter_400Regular",
   },
-  sectionTitle: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: Colors.text,
-    paddingHorizontal: 20,
-    marginTop: 24,
-    marginBottom: 12,
-    fontFamily: "Inter_600SemiBold",
-  },
-  statsGrid: {
-    paddingHorizontal: 20,
-    gap: 12,
-  },
-  statsRow: {
+  sensorSection: {
     flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 20,
+    marginTop: 20,
     gap: 12,
   },
-  activityCard: {
-    marginHorizontal: 20,
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
+  sensorIndicator: {
+    width: 4,
+    height: 80,
+    borderRadius: 2,
+    backgroundColor: Colors.accent,
   },
-  separator: {
-    height: 1,
-    backgroundColor: Colors.borderLight,
+  sensorGrid: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  historySection: {
+    paddingHorizontal: 20,
+    marginTop: 20,
+    gap: 10,
   },
 });

@@ -83,10 +83,10 @@ export default function LoginScreen() {
       >
         <Animated.View entering={FadeInDown.delay(100).duration(600)} style={styles.header}>
           <View style={styles.logoContainer}>
-            <Feather name="shield" size={32} color={Colors.white} />
+            <Feather name="cpu" size={32} color={Colors.white} />
           </View>
-          <Text style={styles.appName}>AppManager</Text>
-          <Text style={styles.subtitle}>Gerencie seus projetos com eficiencia</Text>
+          <Text style={styles.appName}>SensorApp</Text>
+          <Text style={styles.subtitle}>Monitoramento inteligente de sensores</Text>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(300).duration(600)} style={styles.form}>
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 20,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.accent,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: Colors.error + "10",
+    backgroundColor: Colors.errorLight,
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   },
   forgotText: {
     fontSize: 14,
-    color: Colors.accent,
+    color: Colors.primary,
     fontFamily: "Inter_400Regular",
   },
   footer: {
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   registerText: {
     fontSize: 14,
     fontWeight: "600",
-    color: Colors.accent,
+    color: Colors.primary,
     fontFamily: "Inter_600SemiBold",
   },
 });

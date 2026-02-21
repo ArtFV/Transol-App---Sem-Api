@@ -21,6 +21,7 @@ export default function NotificationsScreen() {
   const insets = useSafeAreaInsets();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const webTopInset = Platform.OS === "web" ? 67 : 0;
 
   useEffect(() => {
     loadData();
@@ -36,32 +37,32 @@ export default function NotificationsScreen() {
     }
   };
 
-  const webTopInset = Platform.OS === "web" ? 67 : 0;
+  const markAsRead = (id: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+    );
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: Colors.background }]}>
-      <View
-        style={[
-          styles.header,
-          { paddingTop: insets.top + 12 + webTopInset },
-        ]}
-      >
+      <View style={[styles.header, { paddingTop: insets.top + 12 + webTopInset }]}>
         <Pressable
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             router.back();
           }}
           hitSlop={8}
+          style={styles.backBtn}
         >
-          <Feather name="arrow-left" size={24} color={Colors.text} />
+          <Feather name="arrow-left" size={22} color={Colors.text} />
         </Pressable>
         <Text style={styles.headerTitle}>Notificacoes</Text>
-        <View style={{ width: 24 }} />
       </View>
 
       {isLoading ? (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.accent} />
+          <ActivityIndicator size="large" color={Colors.primary} />
         </View>
       ) : notifications.length === 0 ? (
         <View style={styles.emptyContainer}>
@@ -73,14 +74,16 @@ export default function NotificationsScreen() {
         <ScrollView
           contentContainerStyle={{
             padding: 20,
-            gap: 12,
+            gap: 10,
             paddingBottom: insets.bottom + 20 + (Platform.OS === "web" ? 34 : 0),
           }}
           showsVerticalScrollIndicator={false}
         >
           {notifications.map((item, index) => (
-            <Animated.View key={item.id} entering={FadeInDown.delay(index * 80).duration(400)}>
-              <NotificationItem item={item} />
+            <Animated.View key={item.id} entering={FadeInDown.delay(index * 60).duration(400)}>
+              <Pressable onPress={() => markAsRead(item.id)}>
+                <NotificationItem item={item} />
+              </Pressable>
             </Animated.View>
           ))}
         </ScrollView>
@@ -94,20 +97,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderLight,
-    backgroundColor: Colors.surface,
+  },
+  backBtn: {
+    marginBottom: 12,
   },
   headerTitle: {
-    fontSize: 17,
-    fontWeight: "600",
+    fontSize: 24,
+    fontWeight: "700",
     color: Colors.text,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Inter_700Bold",
   },
   loadingContainer: {
     flex: 1,
