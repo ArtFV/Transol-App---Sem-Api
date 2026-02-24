@@ -1,13 +1,5 @@
 import React, { useState } from "react";
-import {
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  TextInput,
-  Pressable,
-  Platform,
-} from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Feather } from "@expo/vector-icons";
@@ -15,10 +7,13 @@ import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Colors from "@/constants/colors";
 import { useAuth } from "@/contexts/AuthContext";
+import { useThemeColors, ThemeColors } from "@/hooks/useThemeColors";
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const Colors = useThemeColors();
+  const styles = createStyles(Colors);
   const [name, setName] = useState(user?.name || "User Admin");
   const [company, setCompany] = useState(user?.company || "Empresa XYZ");
   const [password, setPassword] = useState("123456");
@@ -54,9 +49,7 @@ export default function ProfileScreen() {
       >
         <Animated.View entering={FadeInDown.delay(100).duration(500)} style={styles.avatarSection}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {name.charAt(0).toUpperCase()}
-            </Text>
+            <Text style={styles.avatarText}>{name.charAt(0).toUpperCase()}</Text>
           </View>
         </Animated.View>
 
@@ -94,11 +87,7 @@ export default function ProfileScreen() {
                 placeholderTextColor={Colors.textTertiary}
               />
               <Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={8}>
-                <Feather
-                  name={showPassword ? "eye-off" : "eye"}
-                  size={18}
-                  color={Colors.textTertiary}
-                />
+                <Feather name={showPassword ? "eye-off" : "eye"} size={18} color={Colors.textTertiary} />
               </Pressable>
             </View>
           </View>
@@ -117,90 +106,92 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 8,
-  },
-  backBtn: {
-    marginBottom: 12,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: Colors.text,
-    fontFamily: "Inter_700Bold",
-  },
-  avatarSection: {
-    alignItems: "center",
-    paddingVertical: 24,
-  },
-  avatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: Colors.surfaceAlt,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 3,
-    borderColor: Colors.border,
-  },
-  avatarText: {
-    fontSize: 36,
-    fontWeight: "700",
-    color: Colors.textSecondary,
-    fontFamily: "Inter_700Bold",
-  },
-  formCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 20,
-    gap: 20,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-  },
-  field: {
-    gap: 4,
-  },
-  fieldLabel: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    fontFamily: "Inter_400Regular",
-  },
-  fieldInput: {
-    fontSize: 16,
-    color: Colors.text,
-    fontFamily: "Inter_400Regular",
-    paddingVertical: 8,
-  },
-  fieldDivider: {
-    height: 1,
-    backgroundColor: Colors.borderLight,
-  },
-  passwordRow: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  editBtnWrap: {
-    alignItems: "flex-end",
-    marginTop: 4,
-  },
-  editButton: {
-    backgroundColor: Colors.accent,
-    borderRadius: 10,
-    paddingHorizontal: 32,
-    paddingVertical: 12,
-  },
-  editButtonPressed: {
-    opacity: 0.85,
-  },
-  editButtonText: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: Colors.white,
-    fontFamily: "Inter_600SemiBold",
-  },
-});
+const createStyles = (Colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+    },
+    header: {
+      paddingHorizontal: 20,
+      paddingBottom: 8,
+    },
+    backBtn: {
+      marginBottom: 12,
+    },
+    headerTitle: {
+      fontSize: 24,
+      fontWeight: "700",
+      color: Colors.text,
+      fontFamily: "Inter_700Bold",
+    },
+    avatarSection: {
+      alignItems: "center",
+      paddingVertical: 24,
+    },
+    avatar: {
+      width: 100,
+      height: 100,
+      borderRadius: 50,
+      backgroundColor: Colors.surfaceAlt,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 3,
+      borderColor: Colors.border,
+    },
+    avatarText: {
+      fontSize: 36,
+      fontWeight: "700",
+      color: Colors.textSecondary,
+      fontFamily: "Inter_700Bold",
+    },
+    formCard: {
+      backgroundColor: Colors.surface,
+      borderRadius: 16,
+      padding: 20,
+      gap: 20,
+      borderWidth: 1,
+      borderColor: Colors.borderLight,
+    },
+    field: {
+      gap: 4,
+    },
+    fieldLabel: {
+      fontSize: 13,
+      color: Colors.textSecondary,
+      fontFamily: "Inter_400Regular",
+    },
+    fieldInput: {
+      fontSize: 16,
+      color: Colors.text,
+      fontFamily: "Inter_400Regular",
+      paddingVertical: 8,
+    },
+    fieldDivider: {
+      height: 1,
+      backgroundColor: Colors.borderLight,
+    },
+    passwordRow: {
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    editBtnWrap: {
+      alignItems: "flex-end",
+      marginTop: 4,
+    },
+    editButton: {
+      backgroundColor: Colors.accent,
+      borderRadius: 10,
+      paddingHorizontal: 32,
+      paddingVertical: 12,
+    },
+    editButtonPressed: {
+      opacity: 0.85,
+    },
+    editButtonText: {
+      fontSize: 15,
+      fontWeight: "600",
+      color: Colors.white,
+      fontFamily: "Inter_600SemiBold",
+    },
+  });
+

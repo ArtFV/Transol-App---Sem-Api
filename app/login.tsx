@@ -13,13 +13,14 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Animated, { FadeInDown } from "react-native-reanimated";
-import Colors from "@/constants/colors";
+import { useThemeColors, ThemeColors } from "@/hooks/useThemeColors";
 import { useAuth } from "@/contexts/AuthContext";
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const { login } = useAuth();
+  const Colors = useThemeColors();
+  const styles = createStyles(Colors);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -81,15 +82,15 @@ export default function LoginScreen() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Animated.View entering={FadeInDown.delay(100).duration(600)} style={styles.header}>
+        <View style={styles.header}>
           <View style={styles.logoContainer}>
             <Feather name="cpu" size={32} color={Colors.white} />
           </View>
-          <Text style={styles.appName}>SensorApp</Text>
-          <Text style={styles.subtitle}>Monitoramento inteligente de sensores</Text>
-        </Animated.View>
+          <Text style={styles.appName}>EletroTransol</Text>
+          <Text style={styles.subtitle}>Tudo em materiais elétricos</Text>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(300).duration(600)} style={styles.form}>
+        <View style={styles.form}>
           {errors.general ? (
             <View style={styles.errorBanner}>
               <Feather name="alert-circle" size={16} color={Colors.error} />
@@ -168,20 +169,21 @@ export default function LoginScreen() {
           <Pressable style={styles.forgotButton}>
             <Text style={styles.forgotText}>Esqueceu sua senha?</Text>
           </Pressable>
-        </Animated.View>
+        </View>
 
-        <Animated.View entering={FadeInDown.delay(500).duration(600)} style={styles.footer}>
+        <View style={styles.footer}>
           <Text style={styles.footerText}>Ainda nao tem conta?</Text>
           <Pressable>
             <Text style={styles.registerText}>Criar conta</Text>
           </Pressable>
-        </Animated.View>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ThemeColors) =>
+  StyleSheet.create({
   flex: { flex: 1 },
   scrollContent: {
     flexGrow: 1,

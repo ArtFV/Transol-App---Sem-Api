@@ -1,22 +1,16 @@
 import { isLiquidGlassAvailable } from "expo-glass-effect";
-import { Tabs } from "expo-router";
+import { Tabs, useSegments } from "expo-router";
 import { NativeTabs, Icon, Label } from "expo-router/unstable-native-tabs";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
-import { Platform, StyleSheet, useColorScheme, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import React from "react";
-import Colors from "@/constants/colors";
+import { useThemeColors } from "@/hooks/useThemeColors";
 import { HeaderActions } from "@/components/HeaderActions";
 
 function NativeTabLayout() {
   return (
-    <NativeTabs
-      screenOptions={{
-        headerRight: () => <HeaderActions />,
-        headerStyle: { backgroundColor: Colors.background },
-      }}
-    >
+    <NativeTabs>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "house", selected: "house.fill" }} />
         <Label>Home</Label>
@@ -37,11 +31,57 @@ function NativeTabLayout() {
   );
 }
 
+// Tabs config: name → { icon, label }
+const TAB_CONFIG: Record<string, { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string }> = {
+  index:    { icon: "home-outline",      label: "Home"      },
+  registros:{ icon: "analytics-outline", label: "Registros" },
+  alarme:   { icon: "time-outline",      label: "Alarme"    },
+  sensores: { icon: "pulse-outline",     label: "Sensores"  },
+};
+
 function ClassicTabLayout() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const Colors = useThemeColors();
+  const isDark = Colors.background === "#020617";
   const isWeb = Platform.OS === "web";
   const isIOS = Platform.OS === "ios";
+  const { width } = useWindowDimensions();
+
+  const isSmallPhone = width < 360;
+  const isTablet = width >= 768;
+  const tabBarHeight = isWeb ? 84 : isTablet ? 80 : isSmallPhone ? 56 : 64;
+
+  // Pega o nome da aba ativa via segments
+  const segments = useSegments();
+  const activeTab = segments[segments.length - 1] ?? "index";
+
+  const makeTabOptions = (name: keyof typeof TAB_CONFIG): object => {
+    const { icon, label } = TAB_CONFIG[name];
+    const isActive = activeTab === name;
+    const iconSize = isSmallPhone ? 20 : 24;
+
+    return {
+      title: label,
+      // Ícone + label lado a lado somente quando ativa
+      tabBarIcon: ({ color, size, focused }: { color: string; size: number; focused: boolean }) => (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Ionicons name={icon} size={iconSize} color={color} />
+          {focused && (
+            <Text
+              style={{
+                color,
+                fontSize: isSmallPhone ? 11 : 13,
+                fontFamily: "Inter_600SemiBold",
+              }}
+            >
+              {label}
+            </Text>
+          )}
+        </View>
+      ),
+      // Esconde o label padrão (usamos o customizado acima)
+      tabBarShowLabel: false,
+    };
+  };
 
   return (
     <Tabs
@@ -57,17 +97,15 @@ function ClassicTabLayout() {
           color: Colors.text,
         },
         headerTitle: "",
-        tabBarLabelStyle: {
-          fontFamily: "Inter_600SemiBold",
-          fontSize: 11,
-        },
         tabBarStyle: {
           position: "absolute",
           backgroundColor: isIOS ? "transparent" : Colors.surface,
           borderTopWidth: isWeb ? 1 : 0,
           borderTopColor: Colors.border,
           elevation: 0,
-          ...(isWeb ? { height: 84 } : {}),
+          height: tabBarHeight,
+          paddingBottom: isWeb ? 0 : isSmallPhone ? 4 : 8,
+          paddingTop: isWeb ? 0 : 6,
         },
         tabBarBackground: () =>
           isIOS ? (
@@ -77,51 +115,14 @@ function ClassicTabLayout() {
               style={StyleSheet.absoluteFill}
             />
           ) : isWeb ? (
-            <View
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: Colors.surface },
-              ]}
-            />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: Colors.surface }]} />
           ) : null,
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="registros"
-        options={{
-          title: "Registros",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="analytics-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="alarme"
-        options={{
-          title: "Alarme",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="time-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="sensores"
-        options={{
-          title: "Sensores",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="pulse-outline" size={size} color={color} />
-          ),
-        }}
-      />
+      <Tabs.Screen name="index"     options={makeTabOptions("index")}     />
+      <Tabs.Screen name="registros" options={makeTabOptions("registros")} />
+      <Tabs.Screen name="alarme"    options={makeTabOptions("alarme")}    />
+      <Tabs.Screen name="sensores"  options={makeTabOptions("sensores")}  />
     </Tabs>
   );
 }

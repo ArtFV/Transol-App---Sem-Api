@@ -4,8 +4,11 @@ import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import Colors from "@/constants/colors";
+import { useThemeColors, ThemeColors } from "@/hooks/useThemeColors";
 
 export function HeaderActions() {
+  const Colors = useThemeColors();
+  const styles = createStyles(Colors);
   return (
     <View style={styles.container}>
       <Pressable
@@ -33,21 +36,22 @@ export function HeaderActions() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-  },
-  notifDot: {
-    position: "absolute",
-    top: -2,
-    right: -2,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: Colors.notificationDot,
-    borderWidth: 1.5,
-    borderColor: Colors.surface,
-  },
-});
+const createStyles = (Colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
+    },
+    notifDot: {
+      position: "absolute",
+      top: -2,
+      right: -2,
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: Colors.notificationDot,
+      borderWidth: 1.5,
+      borderColor: Colors.surface,
+    },
+  });

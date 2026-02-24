@@ -9,7 +9,8 @@ import { ActivityIndicator, View } from "react-native";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
-import Colors from "@/constants/colors";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -17,6 +18,7 @@ function AuthGate() {
   const { isAuthenticated, isLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
+  const Colors = useThemeColors();
 
   useEffect(() => {
     if (isLoading) return;
@@ -27,7 +29,7 @@ function AuthGate() {
       router.replace("/login");
     } else if (isAuthenticated && !inAuthGroup) {
       const currentRoute = segments.join("/");
-      if (currentRoute === "login" || segments.length === 0) {
+      if (currentRoute === "login" || currentRoute === "") {
         router.replace("/(tabs)");
       }
     }
@@ -53,7 +55,6 @@ function RootLayoutNav() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="notifications" options={{ headerShown: false }} />
         <Stack.Screen name="settings" options={{ headerShown: false }} />
-        <Stack.Screen name="profile" options={{ headerShown: false }} />
       </Stack>
     </>
   );
@@ -81,9 +82,11 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <GestureHandlerRootView>
           <KeyboardProvider>
-            <AuthProvider>
-              <RootLayoutNav />
-            </AuthProvider>
+            <ThemeProvider>
+              <AuthProvider>
+                <RootLayoutNav />
+              </AuthProvider>
+            </ThemeProvider>
           </KeyboardProvider>
         </GestureHandlerRootView>
       </QueryClientProvider>

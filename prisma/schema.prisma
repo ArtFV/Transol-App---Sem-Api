@@ -1,0 +1,155 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model empresas {
+  id                        Int                         @id @default(autoincrement())
+  nome                      String
+  cnpj                      String?                     @unique
+  deletado_em               DateTime?
+  criado_em                 DateTime                    @default(now())
+  atualizado_em             DateTime                    @updatedAt
+  locais                    locais[]
+  tarifas_energia           tarifas_energia[]
+}
+
+model locais {
+  id                                Int                         @id @default(autoincrement())
+  nome                              String
+  endereco                          String?
+  empresa_id                        Int
+  empresas                          empresas                    @relation(fields: [empresa_id], references: [id])
+  deletado_em                       DateTime?
+  criado_em                         DateTime                    @default(now())
+  atualizado_em                     DateTime                    @updatedAt
+  equipamentos                      equipamentos[]
+  dados_historicos_diarios          dados_historicos_diarios[]
+  dados_historicos_horarios         dados_historicos_horarios[]
+
+  @@index([empresa_id])
+}
+
+model equipamentos {
+  id              Int       @id @default(autoincrement())
+  nome            String
+  tipo            String?
+  local_id        Int
+  locais          locais    @relation(fields: [local_id], references: [id])
+  deletado_em     DateTime?
+  criado_em       DateTime  @default(now())
+  atualizado_em   DateTime  @updatedAt
+  sensores        sensores[]
+
+  @@index([local_id])
+}
+
+model sensores {
+  id                  Int                     @id @default(autoincrement())
+  nome                String
+  tipo                String?
+  equipamento_id      Int
+  equipamentos        equipamentos            @relation(fields: [equipamento_id], references: [id])
+  deletado_em         DateTime?
+  criado_em           DateTime                @default(now())
+  atualizado_em       DateTime                @updatedAt
+  leituras_sensores   leituras_sensores[]
+  alarmes             alarmes[]
+
+  @@index([equipamento_id])
+}
+
+model leituras_sensores {
+  id          Int       @id @default(autoincrement())
+  sensor_id   Int
+  sensores    sensores  @relation(fields: [sensor_id], references: [id])
+  valor       Float?
+  timestamp   DateTime  @default(now())
+
+  @@index([sensor_id])
+  @@index([timestamp])
+}
+
+model alarmes {
+  id          Int       @id @default(autoincrement())
+  sensor_id   Int
+  sensores    sensores  @relation(fields: [sensor_id], references: [id])
+  tipo        String?
+  mensagem    String?
+  timestamp   DateTime  @default(now())
+
+  @@index([sensor_id])
+  @@index([timestamp])
+}
+
+model dados_historicos_diarios {
+  id                  Int       @id @default(autoincrement())
+  local_id            Int
+  locais              locais    @relation(fields: [local_id], references: [id])
+  data                DateTime
+  valor_medio         Float?
+  valor_maximo        Float?
+  valor_minimo        Float?
+  criado_em           DateTime  @default(now())
+  atualizado_em       DateTime  @updatedAt
+
+  @@index([local_id])
+  @@index([data])
+}
+
+model dados_historicos_horarios {
+  id                  Int       @id @default(autoincrement())
+  local_id            Int
+  locais              locais    @relation(fields: [local_id], references: [id])
+  data_hora           DateTime
+  valor               Float?
+  criado_em           DateTime  @default(now())
+  atualizado_em       DateTime  @updatedAt
+
+  @@index([local_id])
+  @@index([data_hora])
+}
+
+model tarifas_energia {
+  id                  Int       @id @default(autoincrement())
+  empresa_id          Int
+  empresas            empresas  @relation(fields: [empresa_id], references: [id])
+  valor_kwh           Float?
+  data_vigencia       DateTime
+  ativo               Int       @default(1)
+  deletado_em         DateTime?
+  criado_em           DateTime  @default(now())
+  atualizado_em       DateTime  @updatedAt
+
+  @@index([empresa_id])
+  @@index([data_vigencia])
+}
+
+model logs_sistema {
+  id          Int       @id @default(autoincrement())
+  tipo        String?
+  mensagem    String?
+  detalhes    String?
+  timestamp   DateTime  @default(now())
+
+  @@index([timestamp])
+}
+
+model usuarios {
+  id          Int       @id @default(autoincrement())
+  nome        String
+  email       String    @unique
+  senha_hash  String?
+  tipo        String?
+  telefone    String?
+  ativo       Int       @default(1)
+  deletado_em DateTime?
+  criado_em   DateTime  @default(now())
+  atualizado_em DateTime @updatedAt
+}

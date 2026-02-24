@@ -14,11 +14,14 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import Colors from "@/constants/colors";
+import { useThemeColors, ThemeColors } from "@/hooks/useThemeColors";
 import { fakeApi, Notification } from "@/services/fakeApi";
 import { NotificationItem } from "@/components/NotificationItem";
 
 export default function NotificationsScreen() {
   const insets = useSafeAreaInsets();
+  const Colors = useThemeColors();
+  const styles = createStyles(Colors);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const webTopInset = Platform.OS === "web" ? 67 : 0;
@@ -92,45 +95,46 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-  },
-  backBtn: {
-    marginBottom: 12,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: Colors.text,
-    fontFamily: "Inter_700Bold",
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    padding: 40,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: Colors.text,
-    fontFamily: "Inter_600SemiBold",
-  },
-  emptyText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    textAlign: "center",
-    fontFamily: "Inter_400Regular",
-  },
-});
+const createStyles = (Colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+    },
+    header: {
+      paddingHorizontal: 20,
+      paddingBottom: 16,
+    },
+    backBtn: {
+      marginBottom: 12,
+    },
+    headerTitle: {
+      fontSize: 24,
+      fontWeight: "700",
+      color: Colors.text,
+      fontFamily: "Inter_700Bold",
+    },
+    loadingContainer: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    emptyContainer: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 12,
+      padding: 40,
+    },
+    emptyTitle: {
+      fontSize: 18,
+      fontWeight: "600",
+      color: Colors.text,
+      fontFamily: "Inter_600SemiBold",
+    },
+    emptyText: {
+      fontSize: 14,
+      color: Colors.textSecondary,
+      textAlign: "center",
+      fontFamily: "Inter_400Regular",
+    },
+  });

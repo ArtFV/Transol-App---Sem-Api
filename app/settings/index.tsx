@@ -1,19 +1,13 @@
-import React, { useState } from "react";
-import {
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  Pressable,
-  Switch,
-  Platform,
-} from "react-native";
+import React from "react";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import Colors from "@/constants/colors";
+import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useThemeColors, ThemeColors } from "@/hooks/useThemeColors";
 
 interface SettingsRowProps {
   icon: keyof typeof Feather.glyphMap;
@@ -23,7 +17,14 @@ interface SettingsRowProps {
   rightElement?: React.ReactNode;
 }
 
-function SettingsRow({ icon, label, onPress, showArrow = true, rightElement }: SettingsRowProps) {
+function SettingsRow({
+  icon,
+  label,
+  onPress,
+  showArrow = true,
+  rightElement,
+}: SettingsRowProps & { Colors: ThemeColors }) {
+  const Colors = useThemeColors();
   return (
     <Pressable
       style={({ pressed }) => [styles.row, pressed && onPress && styles.rowPressed]}
@@ -32,10 +33,10 @@ function SettingsRow({ icon, label, onPress, showArrow = true, rightElement }: S
         onPress?.();
       }}
     >
-      <View style={styles.rowIcon}>
+      <View style={[styles.rowIcon, { backgroundColor: Colors.surfaceAlt }]}>
         <Feather name={icon} size={18} color={Colors.textSecondary} />
       </View>
-      <Text style={styles.rowLabel}>{label}</Text>
+      <Text style={[styles.rowLabel, { color: Colors.text }]}>{label}</Text>
       {rightElement ? rightElement : showArrow ? (
         <Feather name="chevron-right" size={18} color={Colors.textTertiary} />
       ) : null}
@@ -45,8 +46,34 @@ function SettingsRow({ icon, label, onPress, showArrow = true, rightElement }: S
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const [darkMode, setDarkMode] = useState(false);
+  const { logout } = useAuth();
+  const { isDark, setIsDark } = useTheme();
+  const Colors = useThemeColors();
   const webTopInset = Platform.OS === "web" ? 67 : 0;
+
+  const handleLogout = () => {
+    Alert.alert(
+      "Sair da conta",
+      "Tem certeza que deseja fazer logoff?",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel",
+        },
+        {
+          text: "Sair",
+          style: "destructive",
+          onPress: () => {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+            logout().finally(() => {
+              router.replace("/login");
+            });
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
 
   return (
     <View style={[styles.container, { backgroundColor: Colors.background }]}>
@@ -61,7 +88,7 @@ export default function SettingsScreen() {
         >
           <Feather name="arrow-left" size={22} color={Colors.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Configuracoes</Text>
+        <Text style={[styles.headerTitle, { color: Colors.text }]}>Configuracoes</Text>
       </View>
 
       <ScrollView
@@ -74,46 +101,44 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View entering={FadeInDown.delay(100).duration(400)}>
-          <View style={styles.card}>
-            <SettingsRow
-              icon="user"
-              label="Perfil"
-              onPress={() => router.push("/profile")}
-            />
+          <View style={[styles.card, { backgroundColor: Colors.surface, borderColor: Colors.borderLight }]}>
+            <SettingsRow icon="user" label="Perfil" onPress={() => router.push("/settings/profile")} Colors={Colors} />
           </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(150).duration(400)}>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: Colors.surface, borderColor: Colors.borderLight }]}>
             <SettingsRow
               icon="grid"
               label="Empresas"
-              onPress={() => {}}
+              onPress={() => router.push("/settings/empresas")}
+              Colors={Colors}
             />
           </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(200).duration(400)}>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: Colors.surface, borderColor: Colors.borderLight }]}>
             <SettingsRow
               icon="file-text"
               label="Registros"
-              onPress={() => {}}
+              onPress={() => router.push("/settings/registros")}
+              Colors={Colors}
             />
           </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.delay(250).duration(400)}>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: Colors.surface, borderColor: Colors.borderLight }]}>
             <SettingsRow
               icon="moon"
               label="Modo Escuro"
               showArrow={false}
               rightElement={
                 <Switch
-                  value={darkMode}
+                  value={isDark}
                   onValueChange={(val) => {
-                    setDarkMode(val);
+                    setIsDark(val);
                     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   }}
                   trackColor={{ false: Colors.toggleOff, true: Colors.toggleOn }}
@@ -123,6 +148,25 @@ export default function SettingsScreen() {
                 />
               }
             />
+          </View>
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.delay(300).duration(400)}>
+          <View style={styles.logoutWrapper}>
+            <Pressable
+              onPress={handleLogout}
+              style={({ pressed }) => [
+                styles.logoutButton,
+                {
+                  backgroundColor: Colors.errorLight,
+                  borderColor: Colors.error,
+                  opacity: pressed ? 0.9 : 1,
+                },
+              ]}
+            >
+              <Feather name="log-out" size={18} color={Colors.error} />
+              <Text style={[styles.logoutText, { color: Colors.error }]}>Sair da conta</Text>
+            </Pressable>
           </View>
         </Animated.View>
       </ScrollView>
@@ -144,14 +188,11 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "700",
-    color: Colors.text,
     fontFamily: "Inter_700Bold",
   },
   card: {
-    backgroundColor: Colors.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: Colors.borderLight,
     overflow: "hidden",
   },
   row: {
@@ -161,20 +202,37 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   rowPressed: {
-    backgroundColor: Colors.surfaceAlt,
+    opacity: 0.96,
   },
   rowIcon: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: Colors.surfaceAlt,
     alignItems: "center",
     justifyContent: "center",
   },
   rowLabel: {
     flex: 1,
     fontSize: 16,
-    color: Colors.text,
     fontFamily: "Inter_400Regular",
   },
+  logoutWrapper: {
+    marginTop: 16,
+    alignItems: "center",
+  },
+  logoutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  logoutText: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+  },
 });
+

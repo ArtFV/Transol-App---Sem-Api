@@ -1,22 +1,17 @@
 import React, { useState, useEffect } from "react";
-import {
-  StyleSheet,
-  Text,
-  View,
-  ScrollView,
-  RefreshControl,
-  Platform,
-  ActivityIndicator,
-} from "react-native";
+import { StyleSheet, Text, View, ScrollView, RefreshControl, Platform, ActivityIndicator } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { Feather } from "@expo/vector-icons";
 import Colors from "@/constants/colors";
+import { useThemeColors, ThemeColors } from "@/hooks/useThemeColors";
 import { useAuth } from "@/contexts/AuthContext";
 import { fakeApi, Sensor, TemperatureRecord } from "@/services/fakeApi";
 import { SensorCard } from "@/components/SensorCard";
 import { TemperatureHistoryItem } from "@/components/TemperatureHistoryItem";
 
 export default function HomeScreen() {
+  const Colors = useThemeColors();
+  const styles = createStyles(Colors);
   const { user } = useAuth();
   const [sensors, setSensors] = useState<Sensor[]>([]);
   const [history, setHistory] = useState<TemperatureRecord[]>([]);
@@ -49,7 +44,7 @@ export default function HomeScreen() {
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
+      <View style={[styles.loadingContainer, { backgroundColor: Colors.background }]}>
         <ActivityIndicator size="large" color={Colors.primary} />
       </View>
     );
@@ -57,7 +52,7 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: Colors.background }]}
       contentContainerStyle={{
         paddingBottom: Platform.OS === "web" ? 34 + 84 : 100,
       }}
@@ -100,87 +95,86 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Colors.background,
-  },
-  greetingSection: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    gap: 8,
-  },
-  greetingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  avatarSmall: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: Colors.surfaceAlt,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  greetingText: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: Colors.text,
-    fontFamily: "Inter_700Bold",
-  },
-  companyRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 8,
-  },
-  companyLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: Colors.textSecondary,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.5,
-  },
-  locationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  locationText: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    fontFamily: "Inter_400Regular",
-  },
-  sensorSection: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    marginTop: 20,
-    gap: 12,
-  },
-  sensorIndicator: {
-    width: 4,
-    height: 80,
-    borderRadius: 2,
-    backgroundColor: Colors.accent,
-  },
-  sensorGrid: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  historySection: {
-    paddingHorizontal: 20,
-    marginTop: 20,
-    gap: 10,
-  },
-});
+const createStyles = (Colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+    },
+    loadingContainer: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    greetingSection: {
+      paddingHorizontal: 20,
+      paddingTop: 12,
+      gap: 8,
+    },
+    greetingRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    avatarSmall: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: Colors.surfaceAlt,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: Colors.border,
+    },
+    greetingText: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: Colors.text,
+      fontFamily: "Inter_700Bold",
+    },
+    companyRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "flex-end",
+      gap: 8,
+    },
+    companyLabel: {
+      fontSize: 12,
+      fontWeight: "600",
+      color: Colors.textSecondary,
+      fontFamily: "Inter_600SemiBold",
+      letterSpacing: 0.5,
+    },
+    locationRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
+    locationText: {
+      fontSize: 13,
+      color: Colors.textSecondary,
+      fontFamily: "Inter_400Regular",
+    },
+    sensorSection: {
+      flexDirection: "row",
+      alignItems: "center",
+      paddingHorizontal: 20,
+      marginTop: 20,
+      gap: 12,
+    },
+    sensorIndicator: {
+      width: 4,
+      height: 80,
+      borderRadius: 2,
+      backgroundColor: Colors.accent,
+    },
+    sensorGrid: {
+      flex: 1,
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
+    historySection: {
+      paddingHorizontal: 20,
+      marginTop: 20,
+      gap: 10,
+    },
+  });
