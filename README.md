@@ -14,6 +14,6 @@ npx expo start
 
 ## Acesso ao servidor
 
-### Mobile: Escaneie o QrCode gerado após inicializar o servidor
+### Mobile: Baixe, na PlayStore, o aplicativo [ExpoGo](https://play.google.com/store/search?q=expogo&c=apps), entre nele, escaneie o QrCode gerado após inicializar o servidor
 
-### Web: Abra o link da porta referida após inicialização do servidor
+### Web: Abra, no navegador, o link da porta referida após inicialização do servidor
